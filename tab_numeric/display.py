@@ -9,7 +9,11 @@ from typing import Dict, Optional, Union
 import pandas as pd
 import streamlit as st
 
-from tab_numeric.logics import compute_numeric_stats, get_numeric_columns
+from tab_numeric.logics import (
+    compute_numeric_stats,
+    get_numeric_columns,
+    get_top_frequent_values,
+)
 
 SELECT_LABEL = "Which numeric column do you want to explore"
 SELECT_KEY = "numeric_column_select"  # unique key: every tab has its own selectbox
@@ -80,3 +84,24 @@ def render_numeric_tab(df: Optional[pd.DataFrame]) -> None:
 
     st.subheader("Numeric Column")
     st.table(_build_stats_table(compute_numeric_stats(series)))
+
+    _render_frequent_values(series)
+
+
+def _render_frequent_values(series: pd.Series) -> None:
+    """Show the 20 most frequent values as an interactive (sortable) table."""
+    st.subheader("Most Frequent Values")
+
+    frequent = get_top_frequent_values(series, n=20)
+    if frequent.empty:
+        st.info("This column has no values to count.")
+        return
+
+    st.dataframe(
+        frequent,
+        column_config={
+            "value": st.column_config.NumberColumn("value", format="%.4f"),
+            "occurrence": st.column_config.NumberColumn("occurrence", format="%d"),
+            "percentage": st.column_config.NumberColumn("percentage", format="%.4f"),
+        },
+    )

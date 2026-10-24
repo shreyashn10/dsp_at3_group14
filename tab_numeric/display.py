@@ -6,6 +6,7 @@ The main app only needs to call render_numeric_tab(df).
 
 from typing import Dict, Optional, Union
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -13,10 +14,12 @@ from tab_numeric.logics import (
     compute_numeric_stats,
     get_numeric_columns,
     get_top_frequent_values,
+    prepare_histogram_data,
 )
 
 SELECT_LABEL = "Which numeric column do you want to explore"
 SELECT_KEY = "numeric_column_select"  # unique key: every tab has its own selectbox
+MAX_BINS = 25  # upper limit of histogram bars, similar to the assignment screenshot
 
 # Row labels of the statistics table, in the order the assignment lists them.
 STAT_LABELS = {
@@ -85,7 +88,35 @@ def render_numeric_tab(df: Optional[pd.DataFrame]) -> None:
     st.subheader("Numeric Column")
     st.table(_build_stats_table(compute_numeric_stats(series)))
 
+    _render_histogram(series, column)
     _render_frequent_values(series)
+
+
+def _render_histogram(series: pd.Series, column: str) -> None:
+    """Show an interactive Altair histogram of the selected column."""
+    st.subheader("Histogram")
+
+    data = prepare_histogram_data(series)
+    if data.empty:
+        st.info("This column has no values to plot.")
+        return
+
+    x_title = f"{column} (binned)"
+    bins = alt.Bin(maxbins=MAX_BINS)
+    chart = (
+        alt.Chart(data)
+        .mark_bar()
+        .encode(
+            x=alt.X("value:Q", bin=bins, title=x_title),
+            y=alt.Y("count()", title="Count of Records"),
+            tooltip=[
+                alt.Tooltip("value:Q", bin=bins, title=x_title),
+                alt.Tooltip("count()", title="Count of Records"),
+            ],
+        )
+        .interactive()
+    )
+    st.altair_chart(chart, width="stretch")
 
 
 def _render_frequent_values(series: pd.Series) -> None:

@@ -103,3 +103,21 @@ def get_top_frequent_values(series: pd.Series, n: int = 20) -> pd.DataFrame:
 
     table = table.sort_values(["occurrence", "value"], ascending=[False, True])
     return table.head(n).reset_index(drop=True)
+
+
+def prepare_histogram_data(series: pd.Series) -> pd.DataFrame:
+    """Return the values of a numeric column in a form ready for a histogram.
+
+    Missing values and infinite values cannot be placed in a bin, so they are
+    removed. The binning itself is done by Altair in display.py.
+
+    Args:
+        series: A numeric column, for example ``df["age"]``.
+
+    Returns:
+        A DataFrame with one float column called ``value``. It has no rows
+        if the column has nothing to plot. The original series is unchanged.
+    """
+    values = series.dropna().astype(float)
+    values = values[values.abs() != float("inf")]
+    return pd.DataFrame({"value": values.reset_index(drop=True)})

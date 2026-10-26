@@ -8,7 +8,7 @@ import altair as alt
 import pandas as pd
 import streamlit as st
 
-from logics import (
+from tab_date.logics import (
     compute_datetime_stats,
     convert_to_datetime,
     count_unparseable_values,
@@ -157,7 +157,7 @@ def _render_histogram(series: pd.Series, column: str) -> None:
         )
         .interactive()
     )
-    st.altair_chart(chart, width="stretch")
+    st.altair_chart(chart)
 
 
 def _render_frequent_values(series: pd.Series, show_time: bool) -> None:

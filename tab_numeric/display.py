@@ -116,7 +116,7 @@ def _render_histogram(series: pd.Series, column: str) -> None:
         )
         .interactive()
     )
-    st.altair_chart(chart, width="stretch")
+    st.altair_chart(chart)
 
 
 def _render_frequent_values(series: pd.Series) -> None:

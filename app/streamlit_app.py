@@ -1,23 +1,16 @@
-import sys
-from pathlib import Path
+"""Main entry point for the CSV Explorer app.
 
-import streamlit as st
+Run from the project root with:
+    python -m streamlit run app/streamlit_app.py
+"""
+
 import pandas as pd
-
-# Make the project root importable, so the tab_* packages are found when the
-# app is started with:  streamlit run app/streamlit_app.py
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+import streamlit as st
 
 from tab_df.display import display_dataframe_tab
 from tab_numeric.display import render_numeric_tab
 from tab_text.display import display_text_tab
-
-# Datetime tab is optional until the teammate's files arrive.
-try:
-    from tab_date.display import display_datetime_tab
-except (ImportError, ModuleNotFoundError):
-    display_datetime_tab = None
-
+from tab_date.display import display_datetime_tab
 
 st.set_page_config(
     page_title="CSV Explorer",
@@ -25,29 +18,30 @@ st.set_page_config(
     layout="wide",)
 
 st.title("CSV Explorer")
-st.caption("Explore your CSV data using different tabs.")
+st.caption("An interactive application for exploring CSV datasets.")
 
 uploaded_file = st.file_uploader(
-    "Upload your CSV file",
+    "Choose a CSV file",
     type=["csv"],)
-
+    
 if uploaded_file is None:
-    st.info("Upload a CSV file to get started.")
-
+    st.info("Upload a CSV file to begin.")
 else:
     try:
         df = pd.read_csv(uploaded_file, low_memory=False)
 
         st.success(
-            f"Loaded {df.shape[0]:,} rows and "
-            f"{df.shape[1]:,} columns.")
+            f"Loaded {df.shape[0]:,} rows and {df.shape[1]:,} columns."
+        )
 
         tab_df, tab_numeric, tab_text, tab_date = st.tabs(
             [
                 "DataFrame",
-                "Numeric Serie",
-                "Text Serie",
-                "Datetime Serie",])
+                "Numeric Series",
+                "Text Series",
+                "Datetime Series",
+            ]
+        )
 
         with tab_df:
             display_dataframe_tab(df)
@@ -59,22 +53,13 @@ else:
             display_text_tab(df)
 
         with tab_date:
-            if display_datetime_tab is not None:
-                display_datetime_tab(df)
-            else:
-                st.info(
-                    "Datetime functionality is not available yet. "
-                    "Add your teammate's tab_date files to enable it."
-                )
+            display_datetime_tab(df)
 
     except UnicodeDecodeError:
-        st.error("Could not read the file encoding. Try a UTF-8 CSV.")
-
+        st.error("Could not decode this file. Please upload a UTF-8 encoded CSV.")
     except pd.errors.EmptyDataError:
-        st.error("The uploaded CSV is empty.")
-
+        st.error("The uploaded CSV is empty or has no readable columns.")
     except pd.errors.ParserError as exc:
-        st.error(f"Could not parse the CSV: {exc}")
-
+        st.error(f"Could not parse the CSV. Check its formatting. Details: {exc}")
     except Exception as exc:
-        st.error(f"An error occurred: {exc}")
+        st.error(f"Could not read this CSV: {exc}")

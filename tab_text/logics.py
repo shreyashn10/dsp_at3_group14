@@ -11,20 +11,20 @@ def text_statistics(series: pd.Series) -> pd.DataFrame:
     valid = series.dropna().astype(str)
     mode = series.mode(dropna=True)
     stats = {
-        "Number of unique values": series.nunique(dropna=True),
-        "Number of missing values": series.isna().sum(),
-        "Number of rows with empty strings": valid.eq("").sum(),
-        "Number of rows with only whitespaces": valid.map(lambda value: bool(value) and value.isspace()).astype(bool).sum(),
-        "Number of rows with only lowercase characters": valid.map(lambda value: value.islower()).astype(bool).sum(),
-        "Number of rows with only uppercase characters": valid.map(lambda value: value.isupper()).astype(bool).sum(),
-        "Number of rows with only alphabetic characters": valid.map(lambda value: value.isalpha()).astype(bool).sum(),
-        "Number of rows with only numeric characters": valid.map(lambda value: value.isnumeric()).astype(bool).sum(),
-        "Mode value": mode.iloc[0] if not mode.empty else "N/A",
+        "Number of Unique Values": series.nunique(dropna=True),
+        "Number of Rows with Missing Values": series.isna().sum(),
+        "Number of Empty Rows": valid.eq("").sum(),
+        "Number of Rows with Only Whitespace": valid.map(lambda value: bool(value) and value.isspace()).astype(bool).sum(),
+        "Number of Rows with Only Lowercases": valid.map(lambda value: value.islower()).astype(bool).sum(),
+        "Number of Rows with Only Uppercases": valid.map(lambda value: value.isupper()).astype(bool).sum(),
+        "Number of Rows with Only Alphabet": valid.map(lambda value: value.isalpha()).astype(bool).sum(),
+        "Number of Rows with Only Digits": valid.map(lambda value: value.isnumeric()).astype(bool).sum(),
+        "Mode Value": mode.iloc[0] if not mode.empty else "N/A",
     }
     # Store every value as text: counts and the mode would otherwise mix types in
     # one column, which Streamlit cannot convert to Arrow without a warning.
     return pd.DataFrame({
-        "Statistic": list(stats.keys()),
+        "Description": list(stats.keys()),
         "Value": [str(value) for value in stats.values()],
     })
 
@@ -39,7 +39,7 @@ def value_frequencies(series: pd.Series) -> pd.DataFrame:
     counts = series.dropna().astype(str).value_counts()
     total = int(counts.sum())
     return pd.DataFrame({
-        "Value": counts.index.astype(str),
-        "Occurrences": counts.to_numpy(),
-        "Percentage": counts.to_numpy() / total * 100 if total else [],
+        "value": counts.index.astype(str),
+        "occurrence": counts.to_numpy(),
+        "percentage": counts.to_numpy() / total * 100 if total else [],
     }).reset_index(drop=True)

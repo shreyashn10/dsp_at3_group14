@@ -25,12 +25,12 @@ st.set_page_config(
     layout="wide",)
 
 st.title("CSV Explorer")
-st.caption("An interactive application for exploring CSV datasets.")
 
-uploaded_file = st.file_uploader(
-    "Choose a CSV file",
-    type=["csv"],)
-    
+with st.expander("Streamlit application for performing data exploration on a CSV", expanded=True):
+    uploaded_file = st.file_uploader(
+        "Choose a CSV file",
+        type=["csv"],)
+
 if uploaded_file is None:
     st.info("Upload a CSV file to begin.")
 else:

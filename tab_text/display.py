@@ -7,20 +7,21 @@ from .logics import get_text_columns, text_statistics, value_frequencies
 
 def display_text_tab(df: pd.DataFrame) -> None:
     """Render the text-series exploration interface inside the active Streamlit tab."""
-    st.subheader("Text Serie Analysis")
     text_columns = get_text_columns(df)
     if not text_columns:
         st.info("No text columns found in this dataset.")
         return
 
-    selected_column = st.selectbox("Select a text column", text_columns)
+    selected_column = st.selectbox("Which text column do you want to explore", text_columns)
     series = df[selected_column]
 
-    st.markdown("#### Text statistics")
-    st.table(text_statistics(series))
+    st.subheader("Text Column")
+    stats_table = text_statistics(series)
+    # Explicit integer index: newer Streamlit hides a plain 0..n-1 index in st.table.
+    st.table(stats_table.set_axis(stats_table.index.to_numpy(), axis=0))
 
     frequencies = value_frequencies(series)
-    st.markdown("#### Occurrences by value")
+    st.subheader("Bar Chart")
     if frequencies.empty:
         st.info("No non-missing text values to display.")
         return
@@ -29,21 +30,23 @@ def display_text_tab(df: pd.DataFrame) -> None:
         alt.Chart(frequencies)
         .mark_bar()
         .encode(
-            x=alt.X("Value:N", sort="-y", title="Text value"),
-            y=alt.Y("Occurrences:Q", title="Occurrences"),
-            tooltip=["Value:N", "Occurrences:Q", alt.Tooltip("Percentage:Q", format=".4f", title="Percentage (%)")],
+            x=alt.X("value:N", sort="-y", title=selected_column),
+            y=alt.Y("occurrence:Q", title="Count of Records"),
+            tooltip=[
+                alt.Tooltip("value:N", title="value"),
+                alt.Tooltip("occurrence:Q", title="occurrence"),
+                alt.Tooltip("percentage:Q", format=".4f", title="percentage"),
+            ],
         )
         .interactive()
     )
     st.altair_chart(chart)
 
-    st.markdown("#### Top 20 most frequent values")
+    st.subheader("Most Frequent Values")
     st.dataframe(
         frequencies.head(20),
         width='stretch',
-        hide_index=True,
         column_config={
-            "Percentage": st.column_config.NumberColumn("Percentage (%)", format="%.4f"),
+            "percentage": st.column_config.NumberColumn("percentage", format="%.4f"),
         },
     )
-    st.caption("Percentages are of the non-missing values in the selected column.")

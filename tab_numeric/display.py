@@ -86,7 +86,9 @@ def render_numeric_tab(df: Optional[pd.DataFrame]) -> None:
         return
 
     st.subheader("Numeric Column")
-    st.table(_build_stats_table(compute_numeric_stats(series)))
+    stats_table = _build_stats_table(compute_numeric_stats(series))
+    # Explicit integer index: newer Streamlit hides a plain 0..n-1 index in st.table.
+    st.table(stats_table.set_axis(stats_table.index.to_numpy(), axis=0))
 
     _render_histogram(series, column)
     _render_frequent_values(series)
@@ -133,6 +135,6 @@ def _render_frequent_values(series: pd.Series) -> None:
         column_config={
             "value": st.column_config.NumberColumn("value", format="%.4f"),
             "occurrence": st.column_config.NumberColumn("occurrence", format="%d"),
-            "percentage": st.column_config.NumberColumn("percentage (%)", format="%.4f"),
+            "percentage": st.column_config.NumberColumn("percentage", format="%.4f"),
         },
     )

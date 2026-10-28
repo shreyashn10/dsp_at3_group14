@@ -23,17 +23,17 @@ SELECT_KEY = "datetime_column_select"  # unique key: every tab has its own selec
 MAX_BINS = 25  # same upper limit of histogram bars as the Numeric tab
 YEAR_LABEL_MIN_DAYS = 730  # spans of 2+ years label the axis by year only
 
-# Row labels of the statistics table, in the order the assignment lists them.
+# Row labels of the statistics table, worded and ordered as in the assignment's screenshot.
 STAT_LABELS = {
     "unique_values": "Number of Unique Values",
     "missing_values": "Number of Rows with Missing Values",
-    "min_date": "Minimum Date",
-    "max_date": "Maximum Date",
     "weekend_dates": "Number of Weekend Dates",
     "weekday_dates": "Number of Weekday Dates",
-    "future_dates": "Number of Dates in the Future",
+    "future_dates": "Number of Dates in Future",
     "rows_1900": "Number of Rows with 1900-01-01",
     "rows_1970": "Number of Rows with 1970-01-01",
+    "min_date": "Minimum Value",
+    "max_date": "Maximum Value",
 }
 DATE_KEYS = ("min_date", "max_date")
 
@@ -41,29 +41,27 @@ DATE_KEYS = ("min_date", "max_date")
 def _format_stat(
     key: str,
     value: Union[int, pd.Timestamp, None],
-    show_time: bool,
 ) -> str:
     """
     Turn one statistic into display text.
 
-    Counts are shown as whole numbers. Dates are shown as YYYY-MM-DD, with
-    the time added only when the column contains times. None becomes "N/A".
+    Counts are shown as whole numbers. Dates are shown as the full timestamp,
+    YYYY-MM-DD HH:MM:SS. None becomes "N/A".
     """
     if value is None:
         return "N/A"
     if key in DATE_KEYS:
         # Built from the parts instead of strftime: strftime fails for years
         # below 1 and does not zero-pad years below 1000 on every system.
-        text = f"{value.year:04d}-{value.month:02d}-{value.day:02d}"
-        if show_time:
-            text += f" {value.hour:02d}:{value.minute:02d}:{value.second:02d}"
-        return text
+        return (
+            f"{value.year:04d}-{value.month:02d}-{value.day:02d} "
+            f"{value.hour:02d}:{value.minute:02d}:{value.second:02d}"
+        )
     return str(value)
 
 
 def _build_stats_table(
     stats: Dict[str, Union[int, pd.Timestamp, None]],
-    show_time: bool,
 ) -> pd.DataFrame:
     """
     Build the two-column (Description, Value) table shown on screen.
@@ -71,7 +69,7 @@ def _build_stats_table(
     return pd.DataFrame(
         {
             "Description": list(STAT_LABELS.values()),
-            "Value": [_format_stat(key, stats[key], show_time) for key in STAT_LABELS],
+            "Value": [_format_stat(key, stats[key]) for key in STAT_LABELS],
         }
     )
 
@@ -84,16 +82,10 @@ def display_datetime_tab(df: Optional[pd.DataFrame]) -> None:
         st.info("There is no data to analyse. Please upload a CSV file with at least one row.")
         return
 
-    columns, is_fallback = get_date_candidate_columns(df)
+    columns, _ = get_date_candidate_columns(df)
     if not columns:
         st.info("This dataset has no datetime or text columns to explore.")
         return
-
-    if is_fallback:
-        st.caption(
-            "No datetime columns were detected, so the text columns are listed. "
-            "The selected column will be converted to dates."
-        )
 
     column = st.selectbox(SELECT_LABEL, columns, key=SELECT_KEY)
 
@@ -120,8 +112,10 @@ def display_datetime_tab(df: Optional[pd.DataFrame]) -> None:
 
     show_time = has_time_component(series)
 
-    st.subheader("Datetime Column")
-    st.table(_build_stats_table(compute_datetime_stats(series), show_time))
+    st.subheader("Date Column")
+    stats_table = _build_stats_table(compute_datetime_stats(series))
+    # Explicit integer index: newer Streamlit hides a plain 0..n-1 index in st.table.
+    st.table(stats_table.set_axis(stats_table.index.to_numpy(), axis=0))
 
     _render_histogram(series, column)
     _render_frequent_values(series, show_time)
@@ -145,14 +139,14 @@ def _axis_date_format(data: pd.DataFrame) -> str:
 
 def _render_histogram(series: pd.Series, column: str) -> None:
     """Show an interactive Altair histogram of the selected column."""
-    st.subheader("Histogram")
+    st.subheader("Bar Chart")
 
     data = prepare_histogram_data(series)
     if data.empty:
         st.info("This column has no dates to plot.")
         return
 
-    x_title = f"{column} (binned)"
+    x_title = column
     bins = alt.Bin(maxbins=MAX_BINS)
     axis = alt.Axis(format=_axis_date_format(data), formatType="time", labelOverlap=True)
     chart = (
@@ -186,6 +180,6 @@ def _render_frequent_values(series: pd.Series, show_time: bool) -> None:
         column_config={
             "value": st.column_config.DatetimeColumn("value", format=date_format),
             "occurrence": st.column_config.NumberColumn("occurrence", format="%d"),
-            "percentage": st.column_config.NumberColumn("percentage (%)", format="%.4f"),
+            "percentage": st.column_config.NumberColumn("percentage", format="%.4f"),
         },
     )

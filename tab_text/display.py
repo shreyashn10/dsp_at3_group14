@@ -35,8 +35,8 @@ def display_text_tab(df: pd.DataFrame) -> None:
         )
         .interactive()
     )
-    st.altair_chart(chart, use_container_width=True)
+    st.altair_chart(chart, width='stretch')
 
     st.markdown("#### Top 20 most frequent values")
-    st.dataframe(frequencies.head(20), use_container_width=True, hide_index=True)
+    st.dataframe(frequencies.head(20), width='stretch', hide_index=True)
     st.caption("Percentages use all rows in the selected column, including missing rows, as the denominator.")

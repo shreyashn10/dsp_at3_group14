@@ -27,4 +27,4 @@ def display_dataframe_tab(df: pd.DataFrame) -> None:
     if df.empty:
         st.warning("The uploaded CSV contains no data rows.")
     else:
-        st.dataframe(get_rows_preview(df, n_rows, method), use_container_width=True)
+        st.dataframe(get_rows_preview(df, n_rows, method), width='stretch')

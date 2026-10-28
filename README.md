@@ -26,7 +26,7 @@ The application was tested on:
 |---|---|---|---|
 | 3.9 | 1.50.0 | 5.5.0 | 2.3.3 |
 | 3.12 | 1.66.1 | 6.3.0 | 3.1.0 |
-| 3.13 | 1.63.0 | 6.2.2 | 3.0.5 |
+| 3.13 | 1.66.1 | 6.3.0 | 3.1.0 |
 
 ## Installation
 
@@ -50,7 +50,7 @@ streamlit run app/streamlit_app.py
 ```
 
 Streamlit prints a local address (usually http://localhost:8501) and opens it in your
-browser. Use the **Upload your CSV file** box to load a dataset; the four tabs appear
+browser. Use the **Choose a CSV file** box to load a dataset; the four tabs appear
 once a file has been loaded.
 
 ## Project structure

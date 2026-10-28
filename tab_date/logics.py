@@ -133,7 +133,7 @@ def get_top_frequent_values(series: pd.Series, n: int = 20) -> pd.DataFrame:
     total = counts.sum()
 
     table = counts.rename_axis("value").reset_index(name="occurrence")
-    table["percentage"] = table["occurrence"] / total if total > 0 else 0.0
+    table["percentage"] = table["occurrence"] / total * 100 if total > 0 else 0.0
 
     table = table.sort_values(["occurrence", "value"], ascending=[False, True])
     return table.head(n).reset_index(drop=True)

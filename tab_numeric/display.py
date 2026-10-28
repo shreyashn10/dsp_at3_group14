@@ -133,6 +133,6 @@ def _render_frequent_values(series: pd.Series) -> None:
         column_config={
             "value": st.column_config.NumberColumn("value", format="%.4f"),
             "occurrence": st.column_config.NumberColumn("occurrence", format="%d"),
-            "percentage": st.column_config.NumberColumn("percentage", format="%.4f"),
+            "percentage": st.column_config.NumberColumn("percentage (%)", format="%.4f"),
         },
     )

@@ -31,12 +31,19 @@ def display_text_tab(df: pd.DataFrame) -> None:
         .encode(
             x=alt.X("Value:N", sort="-y", title="Text value"),
             y=alt.Y("Occurrences:Q", title="Occurrences"),
-            tooltip=["Value:N", "Occurrences:Q", alt.Tooltip("Percentage:Q", format=".2f")],
+            tooltip=["Value:N", "Occurrences:Q", alt.Tooltip("Percentage:Q", format=".4f", title="Percentage (%)")],
         )
         .interactive()
     )
-    st.altair_chart(chart, width='stretch')
+    st.altair_chart(chart)
 
     st.markdown("#### Top 20 most frequent values")
-    st.dataframe(frequencies.head(20), width='stretch', hide_index=True)
-    st.caption("Percentages use all rows in the selected column, including missing rows, as the denominator.")
+    st.dataframe(
+        frequencies.head(20),
+        width='stretch',
+        hide_index=True,
+        column_config={
+            "Percentage": st.column_config.NumberColumn("Percentage (%)", format="%.4f"),
+        },
+    )
+    st.caption("Percentages are of the non-missing values in the selected column.")

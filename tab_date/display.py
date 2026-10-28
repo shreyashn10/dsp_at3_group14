@@ -52,7 +52,12 @@ def _format_stat(
     if value is None:
         return "N/A"
     if key in DATE_KEYS:
-        return value.strftime("%Y-%m-%d %H:%M:%S" if show_time else "%Y-%m-%d")
+        # Built from the parts instead of strftime: strftime fails for years
+        # below 1 and does not zero-pad years below 1000 on every system.
+        text = f"{value.year:04d}-{value.month:02d}-{value.day:02d}"
+        if show_time:
+            text += f" {value.hour:02d}:{value.minute:02d}:{value.second:02d}"
+        return text
     return str(value)
 
 
@@ -128,7 +133,13 @@ def _axis_date_format(data: pd.DataFrame) -> str:
     times of day (":40", "10 AM"). Long spans are labelled by year; shorter
     spans need the full date, or every label would show the same year.
     """
-    span_days = (data["value"].max() - data["value"].min()).days
+    low, high = data["value"].min(), data["value"].max()
+    try:
+        # Plain datetimes: subtracting two pandas Timestamps overflows for
+        # spans of more than about 292 years.
+        span_days = (high.to_pydatetime(warn=False) - low.to_pydatetime(warn=False)).days
+    except (ValueError, OverflowError):
+        span_days = (high.year - low.year) * 365  # years outside datetime's range
     return "%Y" if span_days >= YEAR_LABEL_MIN_DAYS else "%Y-%m-%d"
 
 

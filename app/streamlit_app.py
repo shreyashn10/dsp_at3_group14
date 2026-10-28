@@ -4,8 +4,15 @@ Run from the project root with:
     python -m streamlit run app/streamlit_app.py
 """
 
+import sys
+from pathlib import Path
+
 import pandas as pd
 import streamlit as st
+
+# Make the project root importable, so the tab_* packages are found when the
+# app is started with:  streamlit run app/streamlit_app.py
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from tab_df.display import display_dataframe_tab
 from tab_numeric.display import render_numeric_tab
@@ -37,9 +44,9 @@ else:
         tab_df, tab_numeric, tab_text, tab_date = st.tabs(
             [
                 "DataFrame",
-                "Numeric Series",
-                "Text Series",
-                "Datetime Series",
+                "Numeric Serie",
+                "Text Serie",
+                "Datetime Serie",
             ]
         )
 
